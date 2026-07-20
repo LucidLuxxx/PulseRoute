@@ -370,7 +370,7 @@ function Update-Grid {
     }
 }
 
-function Apply-PingResults {
+function Update-PingResults {
     param($Results)
 
     if (-not $Results) { return }
@@ -402,8 +402,8 @@ function Apply-PingResults {
 # Graph rendering
 # ---------------------------------------------------------------------------
 $graphPanel.Add_Paint({
-    param($sender, $e)
-    $g = $e.Graphics
+    $paintEvent = $args[1]
+    $g = $paintEvent.Graphics
     $g.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::AntiAlias
 
     $w = $graphPanel.ClientSize.Width
@@ -482,7 +482,7 @@ $Global:Timer.Add_Tick({
         try {
             $results = $Global:PingCyclePS.EndInvoke($Global:PingCycleHandle)
             if (-not $Global:PingCyclePS.HadErrors) {
-                Apply-PingResults -Results $results
+                Update-PingResults -Results $results
             }
         } catch { }
         finally {
@@ -522,7 +522,7 @@ $Global:DiscoveryHandle = $null
 $Global:DiscoveryTimer = New-Object System.Windows.Forms.Timer
 $Global:DiscoveryTimer.Interval = 150
 
-function Populate-Hops {
+function Initialize-HopState {
     param($RouteResult)
 
     if (-not $RouteResult -or $RouteResult.Count -eq 0) {
@@ -579,7 +579,7 @@ $Global:DiscoveryTimer.Add_Tick({
             $btnStart.Enabled = $true
         }
         else {
-            Populate-Hops -RouteResult $routeResult
+            Initialize-HopState -RouteResult $routeResult
         }
     }
     catch {
